@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For the nerds · Elavo</title>
+  <meta name="description" content="How Elavo is put together: the image, Folio, the compositor, and what is not in it yet.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1f1f1f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Roboto:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="Elavo home">
+        <img class="brand-mark" src="/assets/sun.svg" alt="" width="20" height="20">
+        <span class="brand-name">Elavo</span>
+      </a>
+      <nav class="header-links" aria-label="Site">
+        <a href="/for-the-nerds/" aria-current="page">For the nerds</a>
+        <a href="https://github.com/elavo-io">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="local-nav" aria-label="On this page">
+    <ul class="local-nav-list">
+      <li><a href="#image" aria-current="true">Image</a></li>
+      <li><a href="#folio">Folio</a></li>
+      <li><a href="#windows">Windows</a></li>
+      <li><a href="#software">Software</a></li>
+      <li><a href="#files">Files</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#keyboard">Keyboard</a></li>
+      <li><a href="#hardware">Hardware</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#source">Source</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="prose" tabindex="-1">
+    <h1>For the nerds</h1>
+    <p class="lede">The other pages stay on the desktop you see. This one is the image, the projects, and the limits.</p>
+
+    <h2 id="image">The image</h2>
+    <p>Elavo is a desktop Linux image based on <code>ghcr.io/ublue-os/base-main</code>, Fedora by way of Universal Blue. Published builds are <code>ghcr.io/elavo-io/elavo</code>.</p>
+    <p>The system name is Elavo. The image sets <code>VERSION</code> and <code>PRETTY_NAME</code> to Elavo 0.3.3.0. <code>ID</code> stays <code>fedora</code>, so the ISO build and Fedora's signed bootloader keep working. About reads <code>VERSION</code> for the line under the title and shows <code>VERSION_ID</code> as the Fedora version. Which build is installed:</p>
+    <div class="command"><pre><code>sudo bootc status</code></pre></div>
+    <p>You install Elavo from an ISO. An update replaces the whole system the next time you restart, and the previous build stays on the disk so you can fall back. Software Update in System Settings does this. So does:</p>
+    <div class="command"><pre><code>sudo bootc upgrade</code></pre></div>
+    <p>A machine installed from today's ISO follows <code>latest</code>. A <code>stable</code> channel arrives with the first public release. The first public ISO is not published yet. Published builds are signed.</p>
+    <p>The installer is Fedora's, and its screens still show Fedora's name.</p>
+    <p>The session starts at greetd and Folio's login screen, then a labwc session. Firefox is declared for Flathub and installed the first time the PC is online. The Firefox package from the base image is removed, so the Flatpak is the only Firefox. Removing it does not make the service install it again.</p>
+    <p>The login keyring unlocks with the account password and stores sign-in tokens for applications. It is not disk encryption.</p>
+
+    <h2 id="folio">Folio</h2>
+    <p>Folio is the desktop, written in Rust and GTK 4. The panel, the dock, Lens, the app switcher, the login and lock screen, and the administrator password prompt are separate programs. They are clients of labwc. They share one look and one release, so another system can install Folio without the Elavo image.</p>
+    <p>The panel is the menu bar. The sun opens About Elavo, Software Update, System Settings, Sleep, Restart, Shut Down, Lock Screen, and Log Out. About and Software Update stay disabled until System Settings is installed. Restart, Shut Down, and Log Out ask first. The clock is centered. Network, volume, and battery sit on the right.</p>
+    <p>The global menu sits to the right of the sun. Folio's own menus are Folio, File, Edit, View, Go, Window, and Help, because the desktop, a Files window, and Folio's dialogs are one application. That Files window is Nautilus. The <code>nautilus-folio</code> plugin runs the items that act on the focused window, such as New Folder, Copy, as List, and Back.</p>
+    <p>Another application gets a bold menu with its name, then Hide, Hide Others, Show All, and Quit, and its own menus when it exports them. A Window menu follows: Minimize, Zoom, Close Window, Bring All to Front, and the window list. GTK menus are read from the session bus. Qt applications that find the panel's menu registrar hand their menu bar over and stop drawing it in the window.</p>
+    <p>Lens, on <kbd>Super</kbd> + <kbd>Space</kbd>, searches applications and does arithmetic and unit conversion. Return on a calculator result copies the answer. A grid lists every application. It does not yet search files, settings, or the web.</p>
+    <p>The dock holds kept applications, then running ones, then a divider, then folders and the Trash. It magnifies, shows labels, opens stacks, and reorders by drag. Badges, progress, and attention come from the launcher-entry signal. <kbd>Super</kbd> + <kbd>1</kbd> through <kbd>Super</kbd> + <kbd>9</kbd> activate a dock slot. A missing pins file starts with Files, Firefox, and foot.</p>
+    <p>Hold <kbd>Alt</kbd> and tap <kbd>Tab</kbd> to move between open applications, one icon each. <kbd>Alt</kbd> + <kbd>`</kbd> cycles the windows of the focused application and draws nothing.</p>
+    <p>Login and the lock screen are one program, <code>elavo-greeter</code>. The selected person's wallpaper fills the screen, the time sits near the top, and each person is a round picture and a name. At login, greetd runs the greeter inside cage. The lock screen checks the password with PAM. When an application needs an administrator, <code>elavo-polkit-agent</code> shows one card over everything.</p>
+    <p>Window buttons are on the left. <kbd>Super</kbd> + <kbd>Return</kbd> opens foot. <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Q</kbd> locks the screen, and <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>Q</kbd> asks whether to log out.</p>
+    <p>Files from the Desktop folder, and drives you plug in, sit on the wallpaper.</p>
+
+    <h2 id="windows">Windows</h2>
+    <p>The compositor is labwc, with Elavo's modifications compiled into an upstream tree. The mods read theme keys for the corner radius, for keeping round corners on maximized and tiled windows, for shadows, and for blur. Fullscreen stays square. Shadows follow the corner radius, including on maximized and tiled windows when the theme asks. Blur is for surfaces that request it. The dock and Lens do. The panel does not.</p>
+    <p>The SceneFX build antialiases those corners and draws the shadow and the blur through SceneFX. Without it, the corner clip is a stepped edge with a border arc drawn over it.</p>
+    <p>A finger on the close, minimize, or maximize button opens a larger pill of those buttons, then the next tap runs the action. A pointer click stays on the small buttons. The pill can be turned off.</p>
+    <p>The GTK theme is Elavo, and labwc's title bars use it. Light or dark follows the desktop color scheme. The icon theme is Elavo, inheriting Adwaita, and it holds the sun, the search glass, and Elavo's application icons. Roboto is the interface font. JetBrains Mono is the terminal font. The boot splash is the Plymouth theme <code>elavo-boot</code>. The cursor theme is Adwaita.</p>
+
+    <h2 id="software">Applications and App Bay</h2>
+    <p>Applications is one folder: the shared <code>/Applications</code> directory, or <code>~/Applications</code> when that is not there. Drop a Flatpak or an AppImage on it and Elavo adds it there, with the others. A Flatpak reference, a Flatpak bundle, and an AppImage are the same gesture.</p>
+    <p>Drag an entry to the dock to pin it, or onto the desktop to leave a shortcut. The application stays in the folder. Move the entry to the Trash and Elavo removes it. Applications that come with the system stay put. In Elavo Files, a running app refuses the Trash, and trashing one in <code>/Applications</code> asks elavo-applications to uninstall.</p>
+    <p>An Elavo application is an <code>.eapp</code> bundle. It shows with its name and icon and opens as the app. Show Package Contents opens the folder. Dragged or pasted out of an Applications folder, it becomes a shortcut rather than a second copy.</p>
+    <p>App Bay is the catalog window. Flatpaks come from Flathub. Stories, featured rows, AppImages, and extra Flatpak references come from a JSON catalog. The feed editor in that repository is not installed. The Applications allowlist locks an entry from <code>io.elavo.AppBay.desktop</code>.</p>
+
+    <h2 id="files">Files</h2>
+    <p>The Files window in the menu bar is Nautilus, with the Folio plugin above. Nautilus is still the default file manager. Installing or running Elavo Files does not change that.</p>
+    <p>Elavo Files is a separate file manager, Rust and GTK 4, in the Settings window style: buttons on the left, a dark sidebar. Icons, List, Columns, and Gallery are in. So are the sidebar (recents, favorites, drives, Network, Trash), file operations, previews, and thumbnails. Search filters the open folder by name. Markup, group-by, Get Info, Quick Look, and Share are shown but not active yet.</p>
+
+    <h2 id="settings">System Settings</h2>
+    <p>System Settings is Rust and GTK 4, without libadwaita, styled to match Folio. The panel's System Settings item opens it. The dock's Dock Settings item opens the Desktop &amp; Dock pane.</p>
+    <ul>
+      <li><strong>Connections.</strong> Wi-Fi, Bluetooth, Network, and Sound.</li>
+      <li><strong>System.</strong> General, Appearance, and Lens. General opens About, Software Update, Storage, Applications (including default apps), and Date &amp; Time.</li>
+      <li><strong>Desktop.</strong> Desktop &amp; Dock, Displays, Wallpaper, Screen Saver, and Battery. Battery is called Energy on a computer without one.</li>
+      <li><strong>People.</strong> Lock Screen, and Users &amp; Groups. The card at the top of the sidebar is the person logged in.</li>
+      <li><strong>Input.</strong> Keyboard, Mouse, and Trackpad. A Touchscreen pane sets when the on-screen keyboard shows, and its size.</li>
+    </ul>
+    <p>Light or dark, the accent color, 24-hour time, the dock, what Lens shows, the display arrangement, and the lock and display-off times are set here. Blue as an accent stays on the Elavo theme. Wi-Fi, Bluetooth, users, the date and time, the computer's name, and power modes go through their system services and ask for an administrator password when one is required.</p>
+    <p>The settings project still describes the Wallpaper and Screen Saver panes as placeholders that belong to the shell. A screenshot on the home page shows the Wallpaper page as it currently appears: dynamic pictures, landscapes, and a picture of your own. The sign-in screen already uses each person's wallpaper.</p>
+    <p>Software updates, the lid switch, and what the login window shows go through a helper that accepts only those jobs.</p>
+
+    <h2 id="keyboard">Keyboard and touch</h2>
+    <p><code>elavo-keyboard</code> is the on-screen keyboard and the session's input method. It adds a period on a double space for physical keys too, except in password, PIN, and terminal fields. The Touchscreen pane sets the mode to Automatic, Always, or Never, and the size to Compact, Standard, or Large. Automatic is the default: the keyboard shows when a text field takes focus shortly after a touch, and a physical key hides it. With no physical keyboard attached, it shows for every text field.</p>
+
+    <h2 id="hardware">Hardware</h2>
+    <p>Elavo is for 64-bit desktop and laptop PCs with Intel or AMD graphics. There is no ARM build, and none is planned yet. NVIDIA's drivers are a separate image, <code>elavo-nvidia</code>, which is not published yet.</p>
+    <p>So far, Elavo has been installed and updated on one laptop. That is not a compatibility list. The test laptop booted the installer with UEFI. Its firmware has no Secure Boot setting, so Secure Boot is not tested. Elavo uses Fedora's signed kernel.</p>
+    <p>The proprietary Broadcom <code>wl</code> driver is built for this kernel and is not loaded. System Settings can turn it on for Intel Mac Wi-Fi chips the kernel driver does not run, including the 2013 MacBook Air. Chips the built-in driver supports stay on that driver. Firmware for the 2018–2020 T2 Mac Wi-Fi chip is not included.</p>
+
+    <h2 id="limits">Not in it yet</h2>
+    <ul>
+      <li>A control center opened from the network, volume, and battery icons.</li>
+      <li>Menus from Firefox, Chromium-based browsers on Wayland, and Electron applications. They get the panel's own menus only.</li>
+      <li>Lens results beyond applications and the calculator.</li>
+      <li>In Elavo Files: Markup, group-by, Get Info, Quick Look, and Share. The items are shown and do not run yet.</li>
+      <li>The NVIDIA image, and a public ISO.</li>
+    </ul>
+
+    <h2 id="source">Source</h2>
+    <p>Elavo is built in the open.</p>
+    <ul class="repos">
+      <li>
+        <a href="https://github.com/elavo-io/elavo">
+          <strong>elavo</strong>
+          <span>The system image: what is installed, how it is built, and the signing key.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo-folio">
+          <strong>elavo-folio</strong>
+          <span>The desktop: menu bar, dock, Lens, app switcher, login, and lock.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo-system-settings">
+          <strong>elavo-system-settings</strong>
+          <span>System Settings.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo-files">
+          <strong>elavo-files</strong>
+          <span>Elavo Files, the separate file manager.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo-app-bay">
+          <strong>elavo-app-bay</strong>
+          <span>The catalog window.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo-applications">
+          <strong>elavo-applications</strong>
+          <span>The Applications folder.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo-keyboard">
+          <strong>elavo-keyboard</strong>
+          <span>The on-screen keyboard and the double-space period.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo-labwc-mods">
+          <strong>elavo-labwc-mods</strong>
+          <span>Rounded corners, shadows, blur, and the touch window buttons.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo-visuals">
+          <strong>elavo-visuals</strong>
+          <span>The logo, boot animation, theme, and icons.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/elavo-io/elavo.io">
+          <strong>elavo.io</strong>
+          <span>The public website this staging site is meant to replace.</span>
+        </a>
+      </li>
+    </ul>
+    <h3>Built on</h3>
+    <ul>
+      <li><a href="https://fedoraproject.org/">Fedora</a>, for the packages and the signed kernel</li>
+      <li><a href="https://universal-blue.org/">Universal Blue</a>, for the base image and the build tooling</li>
+      <li><a href="https://containers.github.io/bootc/">bootc</a>, for image-based installs and updates</li>
+      <li><a href="https://labwc.github.io/">labwc</a>, the Wayland compositor</li>
+      <li><a href="https://gtk.org/">GTK 4</a> and Rust, for Folio, Settings, Files, and the keyboard</li>
+      <li><a href="https://flathub.org/">Flathub</a>, for applications</li>
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/sun.svg" alt="" width="20" height="20">
+        <span class="brand-name">Elavo</span>
+      </a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/for-the-nerds/" aria-current="page">For the nerds</a>
+        <a href="https://github.com/elavo-io">GitHub</a>
+        <a href="https://t.me/elavoNews">Telegram</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
